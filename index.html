@@ -5,11 +5,11 @@
 const form = document.querySelector('form'), f = document.querySelector('#f'), M = 'darts.passwort';
 const merk = v => { try { return v ? localStorage.setItem(M, v) : localStorage.getItem(M); } catch { return null; } };
 async function auf(k) {
-  let b; try { const r = await fetch('app.bin'); if (!r.ok) throw 0; b = await r.arrayBuffer(); } catch { return 'netz'; }
+  let b; try { const r = await fetch('app.bin?v=f5c7603cae'); if (!r.ok) throw 0; b = await r.arrayBuffer(); } catch { return 'netz'; }
   let key; const p = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']);
   key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000}, p, {name: 'AES-GCM', length: 256}, false, ['decrypt']); b = b.slice(16);
   try { b = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)); } catch { return 'falsch'; }
-  merk(k); window.DARTS_KEY = key; const h = new TextDecoder().decode(b); document.open(); document.write(h); document.close(); return 'ok';
+  merk(k); window.DARTS_KEY = key; window.DARTS_V = '2917843d34'; const h = new TextDecoder().decode(b); document.open(); document.write(h); document.close(); return 'ok';
 }
 const sauber = s => s.replace(/^.*#k=/, '').trim().toLowerCase();
 const zeig = w => { form.hidden = false; f.textContent = w === 'netz' ? 'Keine Verbindung. Internet prüfen und nochmal versuchen.' : w === 'falsch' ? 'Das Passwort stimmt nicht.' : ''; };
