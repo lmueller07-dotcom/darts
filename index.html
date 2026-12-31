@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Privat</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#0a0a0b;font:17px/1.45 -apple-system,"Segoe UI",sans-serif}form{width:min(340px,86vw)}h1{font-size:30px;letter-spacing:-.03em;margin:0 0 6px}p{color:#696c73;margin:0 0 20px}label{font-size:14px;font-weight:600}input,button{box-sizing:border-box;width:100%;font:inherit;border-radius:14px;padding:13px 16px;margin-top:8px}input{border:1px solid #d5d6da}button{border:0;background:#111113;color:#fff;font-weight:600}#f{color:#d02a1f;min-height:24px;margin:10px 0 0}</style></head><body>
+<form hidden><h1>Diese Seite ist privat</h1><p>Gib das Passwort ein. Auf diesem Gerät brauchst du es danach nicht mehr.</p><label for="p">Passwort</label><input id="p" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button>Öffnen</button><p id="f" role="alert"></p></form>
+<script>(() => {
+const form = document.querySelector('form'), f = document.querySelector('#f'), M = 'darts.passwort';
+const merk = v => { try { return v ? localStorage.setItem(M, v) : localStorage.getItem(M); } catch { return null; } };
+async function auf(k) {
+  let b; try { const r = await fetch('app.bin'); if (!r.ok) throw 0; b = await r.arrayBuffer(); } catch { return 'netz'; }
+  let key; const p = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveKey']);
+  key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: b.slice(0, 16), iterations: 600000}, p, {name: 'AES-GCM', length: 256}, false, ['decrypt']); b = b.slice(16);
+  try { b = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)); } catch { return 'falsch'; }
+  merk(k); window.DARTS_KEY = key; const h = new TextDecoder().decode(b); document.open(); document.write(h); document.close(); return 'ok';
+}
+const sauber = s => s.replace(/^.*#k=/, '').trim().toLowerCase();
+const zeig = w => { form.hidden = false; f.textContent = w === 'netz' ? 'Keine Verbindung. Internet prüfen und nochmal versuchen.' : w === 'falsch' ? 'Das Passwort stimmt nicht.' : ''; };
+form.onsubmit = async e => { e.preventDefault(); f.textContent = 'Wird geöffnet …'; const w = await auf(sauber(form.p.value)); if (w !== 'ok') zeig(w); };
+(async () => { let w = ''; for (const k of [location.hash.startsWith('#k=') && sauber(location.hash), merk()]) if (k) { w = await auf(k); if (w !== 'falsch') break; } if (w !== 'ok') zeig(w); })();
+})()</script></body></html>
